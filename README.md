@@ -22,4 +22,4 @@ Each design includes a Mermaid diagram, an architecture decision record, failure
 [Explore all ten projects](PORTFOLIO.md)
 
 ---
-[João Melo](https://github.com/efadder) · [Security portfolio](https://github.com/efadder#projects)
+[João Melo](https://github.com/efadder) · [Security portfolio](https://github.com/efadder/security-architecture-library/blob/main/PORTFOLIO.md)
