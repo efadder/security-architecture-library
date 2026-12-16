@@ -1,25 +1,48 @@
-# Security Architecture Library
+# Secure Cloud Landing Zone
 
-Reference designs, trust boundaries and decision records for identity, cloud workloads and AI agents.
+**Can a private storage design still produce a risky Terraform change?**
 
-**Design review** · Where is trust established, where is access enforced and how can a team recover from a bad change?
+![Sample outcomes](preview.svg)
 
-| Design | Key trade-off | Evidence |
+Inspect a Terraform JSON plan for transport, public access, nested item visibility, shared keys and destructive changes. The companion Azure Terraform template defines seven resources including a network, private endpoint, private DNS zone and zone link.
+
+## Try it offline
+
+Download or clone this repository. From the repository root, run the following with Python 3.11+ using only the standard library. The sample is fictional. No credentials or cloud account are needed.
+
+```sh
+python run.py
+python -m unittest discover -v
+python run.py --benchmark
+```
+
+Open `local/index.html` in a browser. Filter by outcome, search the evidence and expand a decision to see its owner and next action. 
+
+[Example input](examples/input.json) · [Machine-readable output](examples/result.json) · [Decision logic](engine.py) · [Edge cases](test_engine.py)
+
+## What the sample shows
+
+| Subject | Decision | Evidence |
 |---|---|---|
-| [01 · Privileged identity](identity.md) | Short-lived access vs incident response time | Approval, activation and sign-in records |
-| [02 · Private workload](workload.md) | Network isolation vs operational complexity | Identity grants, DNS resolution and dependency traces |
-| [03 · AI tool broker](agent.md) | Human oversight vs automation speed | Tool decisions and independent approvals |
+| azurerm_storage_account.lab | CLEAR | Five storage controls satisfied |
+| azurerm_storage_account.drift | HOLD | Storage baseline deviation |
+| azurerm_storage_account.unknown | REVIEW | Unresolved planned attributes |
+| azurerm_storage_account.replacement | HOLD | Destruction or replacement requires change approval |
 
-Each design includes a Mermaid diagram, an architecture decision record, failure scenarios and a rollback plan. These are conceptual patterns for design workshops. They do not deploy infrastructure.
+**Change one assumption.** Set public_network_access_enabled to false on the drift resource. A replacement still blocks promotion even if all five settings pass.
 
-## How to run a review
+## Review boundaries
 
-1. Have the service owner draw the actual data flow and label regulated data.
-2. Have an independent reviewer identify the first component that must reject an unauthorized request.
-3. Walk through a degraded dependency and a revoked identity. Specify which service can still operate safely.
-4. Capture the decision with [the ADR template](adr-template.md). Assign a named owner and a reassessment trigger.
+This is a workload slice for Azure public cloud. The checker reads a subset of terraform show -json and never applies a plan. It cannot confirm routing, authorization or DNS reachability. Only Python tests and static JSON assertions were run for this example. Provider validation and deployment remain separate steps. Never publish plans or state.
 
-[Explore all ten projects](PORTFOLIO.md)
+Pass a local JSON file as the first argument to substitute a snapshot. Keep private inputs outside Git. Output files are overwritten in `local/` unless you specify `--out DIR`. The SHA-256 identifies input bytes, without authenticating their origin. Treat exported HTML and JSON as sensitive whenever the source is sensitive. Only consume fresh results from a completed run.
 
----
-[João Melo](https://github.com/efadder) · [Security portfolio](https://github.com/efadder/security-architecture-library/blob/main/PORTFOLIO.md)
+`--require-clear` returns 1 if any decision needs review or a hold. Invalid input exits nonzero. A clear decision applies only to the named check. This repository ships no scheduled jobs.
+
+## Reproduction notes
+
+The submitted fixture produced 4 decisions. The local run passed 6 Python tests on Python 3.12.16. The benchmark measured median 0.0044 ms | p95 0.0222 ms across 51 warm evaluations of this small fixture on one shared Linux worker. Timing excludes I/O, rendering and setup. This is a reproducibility check, not a throughput or production claim.
+
+[Terraform template](infra/main.tf.json) · [Validation and rollback](infra/README.md) · [Architecture decision](workload.md)
+
+[Earlier exercises and documentation](FOUNDATIONS.md) · [All ten projects](https://github.com/efadder/security-architecture-library/blob/main/PORTFOLIO.md)

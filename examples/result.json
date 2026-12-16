@@ -1,0 +1,67 @@
+{
+  "project": "Secure Cloud Landing Zone",
+  "input_sha256": "13b9ff1025568420c1c52941b21c514ca75d34f841e5df6bab77078e181b1c13",
+  "decisions": [
+    {
+      "status": "clear",
+      "subject": "azurerm_storage_account.lab",
+      "evidence": "Five storage controls satisfied",
+      "action": "Review storage lifecycle, DNS, RBAC and the endpoint connection separately.",
+      "owner": "Cloud platform",
+      "metrics": {
+        "drift": [],
+        "unknown": [],
+        "changes": [
+          "update"
+        ]
+      }
+    },
+    {
+      "status": "hold",
+      "subject": "azurerm_storage_account.drift",
+      "evidence": "Storage baseline deviation",
+      "action": "Review storage lifecycle, DNS, RBAC and the endpoint connection separately.",
+      "owner": "Cloud platform",
+      "metrics": {
+        "drift": [
+          "public_network_access_enabled"
+        ],
+        "unknown": [],
+        "changes": [
+          "update"
+        ]
+      }
+    },
+    {
+      "status": "review",
+      "subject": "azurerm_storage_account.unknown",
+      "evidence": "Unresolved planned attributes",
+      "action": "Review storage lifecycle, DNS, RBAC and the endpoint connection separately.",
+      "owner": "Cloud platform",
+      "metrics": {
+        "drift": [],
+        "unknown": [
+          "min_tls_version"
+        ],
+        "changes": [
+          "update"
+        ]
+      }
+    },
+    {
+      "status": "hold",
+      "subject": "azurerm_storage_account.replacement",
+      "evidence": "Destruction or replacement requires change approval",
+      "action": "Review storage lifecycle, DNS, RBAC and the endpoint connection separately.",
+      "owner": "Cloud platform",
+      "metrics": {
+        "drift": [],
+        "unknown": [],
+        "changes": [
+          "delete",
+          "create"
+        ]
+      }
+    }
+  ]
+}

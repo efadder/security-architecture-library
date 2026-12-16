@@ -1,0 +1,79 @@
+{
+  "resource_changes": [
+    {
+      "address": "azurerm_storage_account.lab",
+      "mode": "managed",
+      "type": "azurerm_storage_account",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "after": {
+          "min_tls_version": "TLS1_2",
+          "https_traffic_only_enabled": true,
+          "shared_access_key_enabled": false,
+          "public_network_access_enabled": false,
+          "allow_nested_items_to_be_public": false
+        },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "azurerm_storage_account.drift",
+      "mode": "managed",
+      "type": "azurerm_storage_account",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "after": {
+          "min_tls_version": "TLS1_2",
+          "https_traffic_only_enabled": true,
+          "shared_access_key_enabled": false,
+          "public_network_access_enabled": true,
+          "allow_nested_items_to_be_public": false
+        },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "azurerm_storage_account.unknown",
+      "mode": "managed",
+      "type": "azurerm_storage_account",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "after": {
+          "min_tls_version": "TLS1_2",
+          "https_traffic_only_enabled": true,
+          "shared_access_key_enabled": false,
+          "public_network_access_enabled": false,
+          "allow_nested_items_to_be_public": false
+        },
+        "after_unknown": {
+          "min_tls_version": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_storage_account.replacement",
+      "mode": "managed",
+      "type": "azurerm_storage_account",
+      "change": {
+        "actions": [
+          "delete",
+          "create"
+        ],
+        "after": {
+          "min_tls_version": "TLS1_2",
+          "https_traffic_only_enabled": true,
+          "shared_access_key_enabled": false,
+          "public_network_access_enabled": false,
+          "allow_nested_items_to_be_public": false
+        },
+        "after_unknown": {}
+      }
+    }
+  ]
+}
