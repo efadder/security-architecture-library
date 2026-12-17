@@ -44,3 +44,14 @@ class Decisions(unittest.TestCase):
                        {"resource_changes": d["resource_changes"] * 2}):
             with self.assertRaises(ValueError):
                 evaluate(d | change)
+
+    def test_deferred_plan_rejected(self):
+        with self.assertRaises(ValueError):
+            evaluate(example() | {"deferred_changes": [{"reason": "unknown"}]})
+
+    def test_whole_object_unknown_cannot_clear(self):
+        d = example()
+        d["resource_changes"][0]["change"]["after_unknown"] = True
+        row = evaluate(d)[0]
+        self.assertEqual(row["status"], "review")
+        self.assertEqual(len(row["metrics"]["unknown"]), 5)

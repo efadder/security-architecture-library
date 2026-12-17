@@ -9,6 +9,8 @@ BASELINE = {"min_tls_version": "TLS1_2", "https_traffic_only_enabled": True,
 def evaluate(data):
     if data.get("complete", True) is not True or data.get("errored", False) is not False:
         raise ValueError("Cannot assess a partial or errored plan")
+    if data.get("deferred_changes"):
+        raise ValueError("Resolve deferred changes before relying on this plan")
     seen, rows = set(), []
     for item in data["resource_changes"]:
         if item["type"] != "azurerm_storage_account" or item["mode"] != "managed":
@@ -23,7 +25,14 @@ def evaluate(data):
                            ["delete", "create"], ["create", "delete"], ["create", "forget"]):
             raise ValueError("Unsupported storage lifecycle action")
         after = change.get("after") or {}
-        unknown = change.get("after_unknown") or {}
+        unknown = change.get("after_unknown", {})
+        if unknown is True:
+            unknown = dict.fromkeys(BASELINE, True)
+        elif unknown is False:
+            unknown = {}
+        if not isinstance(unknown, dict) or any(
+                type(unknown.get(field, False)) is not bool for field in BASELINE):
+            raise ValueError("Expected boolean unknown markers for storage controls")
         missing, drift = [], []
         for field, required in BASELINE.items():
             value = after.get(field)
