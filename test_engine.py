@@ -25,3 +25,22 @@ class Decisions(unittest.TestCase):
     def test_unrelated_resources(self):
         with self.assertRaises(ValueError):
             evaluate({"resource_changes":[]})
+
+    def test_forget_requires_review_even_with_good_settings(self):
+        d = example()
+        d["resource_changes"][0]["change"]["actions"] = ["forget"]
+        self.assertEqual(evaluate(d)[0]["status"], "hold")
+
+    def test_unknown_or_missing_action(self):
+        for actions in ([], ["unrecognized"], "update"):
+            d = example()
+            d["resource_changes"][0]["change"]["actions"] = actions
+            with self.assertRaises(ValueError):
+                evaluate(d)
+
+    def test_incomplete_plan_and_duplicate_address(self):
+        d = example()
+        for change in ({"complete": False}, {"errored": True},
+                       {"resource_changes": d["resource_changes"] * 2}):
+            with self.assertRaises(ValueError):
+                evaluate(d | change)
